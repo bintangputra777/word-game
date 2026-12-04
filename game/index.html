@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEYSTONE — build a tower of words</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app" aria-label="Keystone word tower game">
+  <header id="topbar">
+    <div class="brand">
+      <h1>KEYSTONE</h1>
+      <p class="tagline">Every word must carry the glowing middle letter of the word below.</p>
+    </div>
+    <div class="stats" role="status" aria-live="polite">
+      <div class="stat"><span class="stat-label">Score</span><span id="stat-score">0</span></div>
+      <div class="stat"><span class="stat-label">Bricks</span><span id="stat-bricks">1 / 12</span></div>
+      <div class="stat"><span class="stat-label">Cracks</span><span id="stat-cracks">○○○</span></div>
+      <div class="stat"><span class="stat-label">Time</span><span id="stat-time">3:00</span></div>
+    </div>
+  </header>
+
+  <section id="board">
+    <div id="tower-wrap">
+      <div id="tower" aria-label="Word tower"></div>
+      <div id="ground"></div>
+      <p id="tower-caption">Stack 12 bricks for Gold. Three cracks and the tower falls.</p>
+    </div>
+
+    <aside id="panel">
+      <div id="keystone-card">
+        <p class="card-label">Your next word must contain</p>
+        <div id="keystone-letter" aria-live="polite">A</div>
+        <p id="keystone-from" class="card-note">the glowing middle letter of the top brick</p>
+      </div>
+
+      <form id="play-form" autocomplete="off">
+        <label class="visually-hidden" for="word-input">Your word</label>
+        <input id="word-input" type="text" inputmode="text" maxlength="12" placeholder="Type a word…" aria-describedby="feedback">
+        <button id="play-button" type="submit">Lay brick</button>
+      </form>
+
+      <div id="feedback" role="status" aria-live="polite"></div>
+
+      <div id="actions">
+        <button id="hint-button" type="button">Hint −5</button>
+        <button id="scaffold-button" type="button">Scaffold −15</button>
+        <button id="bank-button" type="button">Bank tower</button>
+        <button id="howto-button" type="button">How to play</button>
+      </div>
+      <div id="hint-box" hidden></div>
+
+      <div id="modes">
+        <button id="quick-button" type="button" class="mode active">Quick tower</button>
+        <button id="daily-button" type="button" class="mode">Daily tower</button>
+        <span id="daily-note"></span>
+      </div>
+
+      <div id="rules-mini">
+        <h2>Rules in 10 seconds</h2>
+        <ol>
+          <li>Play a real word (3–12 letters) that contains the glowing keystone letter.</li>
+          <li>Your word becomes the new top brick — its middle letter is the next keystone.</li>
+          <li>Land the keystone in your word's exact middle to double its score.</li>
+          <li>Wrong words crack the tower. Three cracks, or the clock, ends the round. Bank any time to keep your score.</li>
+        </ol>
+      </div>
+    </aside>
+  </section>
+
+  <div id="howto" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <h2 id="howto-title">How to play KEYSTONE</h2>
+      <p class="howto-lead">Build a tower of words, one brick at a time. Every brick must carry the <strong>keystone</strong> — the glowing middle letter of the brick below it.</p>
+      <div class="howto-example" aria-label="Example">
+        <div class="brick example"><span>C</span><span class="key">A</span><span>T</span></div>
+        <p>CAT glows <strong>A</strong>, so the next word must contain A:</p>
+        <div class="brick example"><span>A</span><span>P</span><span class="key">P</span><span>L</span><span>E</span></div>
+        <p>APPLE lands P in its exact middle — double score — and P becomes the next keystone.</p>
+      </div>
+      <ul>
+        <li><strong>Controls:</strong> type a word, press Enter or “Lay brick”. Click Hint for example words (−5), Scaffold to swap a brutal keystone for a vowel (−15, once per round), Bank to end the round and keep your score.</li>
+        <li><strong>Scoring:</strong> letter values + 5 per letter past the fourth + streak bonus. A perfectly centred keystone doubles the word.</li>
+        <li><strong>Cracks:</strong> a word that is not in the 314,673-word dictionary, misses the keystone, or repeats a brick cracks the tower. Three cracks collapse it.</li>
+        <li><strong>Medals:</strong> 6 bricks Bronze · 9 Silver · 12 Gold · 15 Master Architect. The Daily tower gives everyone the same foundation word.</li>
+      </ul>
+      <button id="howto-close" type="button">Start building</button>
+    </div>
+  </div>
+
+  <div id="end" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <h2 id="end-title">Tower complete</h2>
+      <p id="end-medal" class="medal">GOLD</p>
+      <p id="end-summary"></p>
+      <div id="end-bricks"></div>
+      <p id="end-best"></p>
+      <button id="again-button" type="button">Build another tower</button>
+    </div>
+  </div>
+
+  <div id="tutorial" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+      <h2 id="tutorial-title">20-second tutorial</h2>
+      <p>Your tower starts with <strong>CAT</strong>. Its middle letter <strong>A</strong> glows gold.</p>
+      <p>Play any real word containing <strong>A</strong> — try <strong>APPLE</strong>. APPLE's middle letter <strong>P</strong> becomes the next keystone, and because P sits in APPLE's exact middle, the word scores double.</p>
+      <p>Stack 12 bricks for Gold. Wrong words crack the tower; three cracks bring it down. Bank any time to keep your score.</p>
+      <button id="tutorial-close" type="button">Got it — play</button>
+    </div>
+  </div>
+
+  <p id="loading">Loading the 314,673-word dictionary…</p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
