@@ -2,6 +2,11 @@
 // for membership tests and a per-letter index for hints and the autopilot. A small
 // built-in core list keeps the game playable if the fetch ever fails (for example
 // when the page is opened straight from disk instead of through a static server).
+//
+// words.txt is front-coded (see tools/pack-words.mjs): after a '#' header line,
+// space-separated tokens of "<prefix-len digit><suffix>" rebuild each word from
+// the previous word's leading letters. A legacy one-word-per-line file (no '#'
+// header) still decodes as-is.
 
 const CORE_WORDS = [
   'cat', 'dog', 'sun', 'moon', 'star', 'apple', 'banana', 'orange', 'stone', 'brick',
@@ -221,13 +226,32 @@ export class Dictionary {
   }
 }
 
+/**
+ * Decode words.txt text into the word list. Front-coded files start with a
+ * '#' header; anything else is read as one word per line.
+ */
+export function decodeWordlist(text) {
+  const lines = text.split('\n');
+  if (!lines[0]?.startsWith('#')) {
+    return lines.map((w) => w.trim()).filter(Boolean);
+  }
+  const words = [];
+  let prev = '';
+  for (const token of lines.slice(1).join(' ').split(' ')) {
+    if (!token) continue;
+    const shared = token.charCodeAt(0) - 48; // leading digit '0'..'9'
+    prev = prev.slice(0, shared) + token.slice(1);
+    words.push(prev);
+  }
+  return words;
+}
+
 /** Load the full dictionary; falls back to the core list when the fetch fails. */
 export async function loadDictionary() {
   try {
     const response = await fetch('data/words.txt');
     if (!response.ok) throw new Error(`words.txt ${response.status}`);
-    const text = await response.text();
-    const words = text.split('\n').map((w) => w.trim()).filter(Boolean);
+    const words = decodeWordlist(await response.text());
     if (words.length < 1000) throw new Error('wordlist too small');
     return new Dictionary(words);
   } catch {
@@ -237,5 +261,5 @@ export async function loadDictionary() {
 
 /** Build a dictionary from raw text (the Node test harness reads words.txt itself). */
 export function dictionaryFromText(text) {
-  return new Dictionary(text.split('\n').map((w) => w.trim()).filter(Boolean));
+  return new Dictionary(decodeWordlist(text));
 }
